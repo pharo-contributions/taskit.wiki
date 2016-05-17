@@ -15,7 +15,8 @@ Asynchronous execution is the basic one. Is meant for something that starts and 
 	builder := TKTBuilder new.
 	builder
 		asyncTask;
-		onSuccess: [ :result | result inspect ] onFailure: [ :err | self inform: err messageText ];
+		onSuccess: [ :result | result inspect ] 
+                onFailure: [ :err | self inform: err messageText ];
 		send: #yourself;
 		to: 2;
 		inALocalProcess;
@@ -39,7 +40,8 @@ As a second step, we ask the builder to build an asynchronous task by sending th
 
 This task should execute the following callbacks, in each of both following cases:
 ```
-  builder onSuccess: [ :result | result inspect ] onFailure: [ :err | self inform: err messageText ].
+  builder onSuccess: [ :result | result inspect ] 
+          onFailure: [ :err | self inform: err messageText ].
 ```
 As you can see, the success call receives the result of the execution (the return of the message send) as parameter. By other hand, the failure callback receives the error it self. 
 
@@ -92,7 +94,7 @@ Let's breakdown the code in pieces
 
 First we need to create a Builder object, that will facilitate the creation and configuration of the execution
 ```
-   | builder |
+   | builder future |
 	builder := TKTBuilder new. 
 ```
 
@@ -147,9 +149,11 @@ We will not breakdown all this code, because is the same code as the future exam
     In this case of processing, where the processing has meaning because someone will eventually use the result, the garbage collecting of the future or result is reason enough to cancel the execution of the process. If you don't care about the result, then you are more likely using the asynchronous approach. 
 
 
-## Service execution 
+## Looping service execution 
 
    Finally, we have as well process that are not mean to finish, or be reduced into a result, but to provide a service. 
+
+
 ```
    | builder jobExecution |
 	builder := TKTBuilder new.
@@ -163,7 +167,25 @@ We will not breakdown all this code, because is the same code as the future exam
 		start.
 	1 second wait.
 	jobExecution stop
+```
 
-   ```
+Let's breakdown the code in pieces
 
+
+First we need to create a Builder object, that will facilitate the creation and configuration of the execution
+```
+   | builder future |
+	builder := TKTBuilder new. 
+```
+
+As a second step, we ask the builder to build a loopingService task by sending the following message 
+```
+    builder loopingService.
+```
+
+
+```
+    builder onServiceFinalization: [ Transcript logCr: 'Service has finished' ]
+            onFailure: [ :err | self inform: err messageText ];
+```
 

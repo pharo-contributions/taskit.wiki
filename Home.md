@@ -183,9 +183,38 @@ As a second step, we ask the builder to build a loopingService task by sending t
     builder loopingService.
 ```
 
+  Since services are susceptibles to be stopped or to crash on a failure, we can give two callbacks for these scenarios. 
 
 ```
     builder onServiceFinalization: [ Transcript logCr: 'Service has finished' ]
             onFailure: [ :err | self inform: err messageText ];
 ```
+ 
+  Meanwhile the onServiceFinalization does not receive any parameter, the onFailure one receives the error it self. 
+
+   As we said in the beginning and in the previous configurations, the execution will be based on a message send. 
+
+```
+  builder send: #spinOnce; to: self;
+```
+
+   In this specific case, the message send will be executed indefinitely, inside a loop. For this reason, we need to mind things like the rate of execution (by sleeping the process) and the inner object state. 
+
+
+ In the case of our example, we do ask for an independent local process. 
+
+```
+  builder inALocalProcess
+```
+  Finally, for start our looping service, we need to send the magic word #start
+
+```
+  jobExecution := builder start
+```
+
+  jobExecution is an object that will allow us to control the service; being allowed to change the callbacks of the service, or cancel it execution. 
+
+  As with the future and result mechanism, if the control object is garbage collected, the service is cancelled as well. 
+
+
 
